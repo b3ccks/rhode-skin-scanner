@@ -1,0 +1,497 @@
+<span data-i18n="auto_i18n_1">html</span>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title><span data-i18n="auto_i18n_2">rhode skin | Face Diagnostic Scanner &amp; Skincare Advisory</span></title>
+<meta content="Discover your personalized Rhode skincare routine. Analyze your skin barrier, sebum levels, and sensitivity using our advanced real-time Face Scanner and scientific formulation recommender." name="description"/>
+<span data-i18n="auto_i18n_3">Google Fonts: Outfit (luxury minimalist geometric sans-serif)</span>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="/static/style.css?v=15" rel="stylesheet"/>
+<span data-i18n="auto_i18n_4">Chart.js for Historical Tracker</span>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<span data-i18n="auto_i18n_5">html2pdf for PDF Generation</span>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<header class="rhode-header" style="position: relative;">
+<div class="lang-dropdown-container">
+<select class="lang-dropdown" id="lang-dropdown">
+<option value="it">IT</option>
+<option value="en">EN</option>
+<option value="fr">FR</option>
+</select>
+<svg class="lang-chevron" fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="12"><polyline points="6 9 12 15 18 9"></polyline></svg>
+</div>
+<img alt="rhode logo" class="rhode-logo-img" id="header-logo" src="/static/images/header_logo.png?v=2" style="height: 48px; width: auto; object-fit: contain; margin-bottom: 5px;"/>
+<div class="rhode-subtitle" id="header-subtitle"><span data-i18n="auto_i18n_6">skin diagnostic scan</span></div>
+</header>
+<main class="rhode-container">
+<span data-i18n="auto_i18n_7">Loading Screen Overlay (Hidden by default)</span>
+<div class="diagnostic-loader" id="diagnostic-loader" style="display: none;">
+<div class="loader-content">
+<div class="spinner-ring"></div>
+<h3 class="loader-title"><span data-i18n="auto_i18n_8">rhode skin lab</span></h3>
+<p class="loader-status" id="loader-status-text"><span data-i18n="loading_1">Incrociando i dati biometrici...</span></p>
+</div>
+</div>
+<span data-i18n="auto_i18n_9">TOP SECTION: Webcam Feed, Scanning Overlay &amp; Real-time Metrics Dashboard</span>
+<section class="diagnostic-grid">
+<span data-i18n="auto_i18n_10">Camera &amp; Scanner Interface</span>
+<div class="card camera-card" id="camera-section">
+<div class="camera-wrapper">
+<span data-i18n="auto_i18n_11">Dark Environment Warning Overlay</span>
+<div class="dark-warning-overlay" id="dark-warning" style="display: none;">
+<div class="dark-warning-content">
+<span><span data-i18n="hud_light">Illuminazione insufficiente. Avvicinati a una fonte di luce.</span></span>
+</div>
+</div>
+<span data-i18n="auto_i18n_12">Invisible HTML Video representing raw camera input</span>
+<video autoplay="" id="webcam" muted="" playsinline=""></video>
+<span data-i18n="auto_i18n_13">Canvas drawn overlay on top of the webcam feed</span>
+<canvas id="overlay-canvas"></canvas>
+<span data-i18n="auto_i18n_14">Scanner Lines Overlay</span>
+<div class="scanner-laser" id="laser-line"></div>
+<div class="scanner-crosshairs">
+<div class="corner top-left"></div>
+<div class="corner top-right"></div>
+<div class="corner bottom-left"></div>
+<div class="corner bottom-right"></div>
+</div>
+<span data-i18n="auto_i18n_15">Live Scanner HUD Info</span>
+<div class="scanner-hud">
+<div class="hud-status">
+<span class="hud-dot pulsing"></span>
+<span id="scanner-status-text"><span data-i18n="hud_start">AVVIA LA VIDEOCAMERA</span></span>
+</div>
+<div class="hud-zone-badge" id="active-zone-badge"><span data-i18n="hud_wait">IN ATTESA</span></div>
+</div>
+</div>
+<span data-i18n="auto_i18n_16">Scan Progress Bar</span>
+<div class="scan-progress-container" id="scan-progress-container">
+<div class="scan-progress-track">
+<div class="scan-progress-bar" id="scan-progress-bar"></div>
+</div>
+<span class="scan-progress-percentage" id="scan-progress-text">0%</span>
+</div>
+<span data-i18n="auto_i18n_17">Camera Control Trigger</span>
+<button class="btn btn-primary btn-camera" id="btn-toggle-camera">
+<span data-i18n="btn_start">AVVIA SCANSIONE FACCIALE</span>
+</button>
+<span data-i18n="auto_i18n_18">Zoomed-in crop overlay displaying close-up texture under analysis</span>
+<div class="zoom-inset-container" id="zoom-inset-container">
+<div class="zoom-label"><span data-i18n="hud_zoom">MICRO-ZOOM ATTIVO</span></div>
+<canvas height="120" id="zoom-canvas" width="120"></canvas>
+</div>
+</div>
+<span data-i18n="auto_i18n_19">Real-Time Metrics HUD Dashboard</span>
+<div class="card metrics-card" id="metrics-section">
+<h2 class="section-title"><span data-i18n="rt_title">ANALISI FISIOLOGICA IN TEMPO REALE</span></h2>
+<p class="metrics-intro"><span data-i18n="rt_desc">La videocamera rileva i parametri epidermici in parallelo alla compilazione del questionario. Mantieni il viso centrato.</span></p>
+<div class="metrics-list">
+<span data-i18n="auto_i18n_20">Sebum / Oiliness</span>
+<div class="metric-item" id="metric-sebum">
+<div class="metric-meta">
+<span class="metric-name"><span data-i18n="metric_oil">SEBO</span><span data-i18n="auto_i18n_21">/ SPECULARITÀ (T-ZONE)</span></span>
+<span class="metric-value" id="val-sebum">-- %</span>
+</div>
+<div class="metric-bar-bg">
+<div class="metric-bar-fill" id="fill-sebum" style="width: 0%; background-color: var(--color-ochre);"></div>
+</div>
+</div>
+<span data-i18n="auto_i18n_22">Erythema / Redness</span>
+<div class="metric-item" id="metric-redness">
+<div class="metric-meta">
+<span class="metric-name"><span data-i18n="metric_red">ERITEMA</span><span data-i18n="auto_i18n_23">/ FLUSHING (GUANCE)</span></span>
+<span class="metric-value" id="val-redness">-- %</span>
+</div>
+<div class="metric-bar-bg">
+<div class="metric-bar-fill" id="fill-redness" style="width: 0%; background-color: var(--color-coral);"></div>
+</div>
+</div>
+<span data-i18n="auto_i18n_24">Desquamation / Texture</span>
+<div class="metric-item" id="metric-roughness">
+<div class="metric-meta">
+<span class="metric-name"><span data-i18n="auto_i18n_25">DESQUAMAZIONE /</span><span data-i18n="metric_tex">TEXTURE</span><span data-i18n="auto_i18n_26">(MENTO)</span></span>
+<span class="metric-value" id="val-roughness">-- %</span>
+</div>
+<div class="metric-bar-bg">
+<div class="metric-bar-fill" id="fill-roughness" style="width: 0%; background-color: var(--color-gray-dark);"></div>
+</div>
+</div>
+<span data-i18n="auto_i18n_27">Hydration</span>
+<div class="metric-item" id="metric-hydration">
+<div class="metric-meta">
+<span class="metric-name"><span data-i18n="metric_hyd">IDRATAZIONE EPIDERMICA</span></span>
+<span class="metric-value" id="val-hydration">-- %</span>
+</div>
+<div class="metric-bar-bg">
+<div class="metric-bar-fill" id="fill-hydration" style="width: 0%; background-color: var(--color-sage);"></div>
+</div>
+</div>
+</div>
+<div class="hud-connection-status" id="ws-status-container">
+<span data-i18n="conn_state">Stato Connessione:</span> <span class="status-disconnected" id="ws-status"><span data-i18n="conn_disc">DIS<span data-i18n="conn_conn">CONNESSO</span></span></span>
+</div>
+</div>
+</section>
+<span data-i18n="auto_i18n_28">MIDDLE SECTION: The Rhode Consultation Questionnaire (Interactive Multi-step)</span>
+<section class="card questionnaire-card" id="questionnaire-section">
+<span data-i18n="auto_i18n_29">Stepped Timeline Progress Tracker</span>
+<div class="progress-timeline" id="questionnaire-progress">
+<div class="timeline-step active" data-step="1">1</div>
+<div class="timeline-line"></div>
+<div class="timeline-step" data-step="2">2</div>
+<div class="timeline-line"></div>
+<div class="timeline-step" data-step="3">3</div>
+<div class="timeline-line"></div>
+<div class="timeline-step" data-step="4">4</div>
+<div class="timeline-line"></div>
+<div class="timeline-step" data-step="5">5</div>
+<div class="timeline-line"></div>
+<div class="timeline-step" data-step="6">6</div>
+<div class="timeline-line"></div>
+<div class="timeline-step" data-step="7">7</div>
+<div class="timeline-line"></div>
+<div class="timeline-step" data-step="8">8</div>
+<div class="timeline-line"></div>
+<div class="timeline-step" data-step="9">9</div>
+</div>
+<span data-i18n="auto_i18n_30">Form Container</span>
+<form id="rhode-form" novalidate="">
+<span data-i18n="auto_i18n_31">STEP 1: Baseline Context</span>
+<div class="form-step active" data-step="1" id="step-1">
+<h3 class="step-title"><span data-i18n="auto_i18n_32">1. Informazioni di Base</span></h3>
+<p class="step-description"><span data-i18n="auto_i18n_33">Cominciamo con alcune informazioni di carattere generale sulla tua età ed esperienza dermatologica.</span></p>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step1_q">Qual è la tua fascia d'età?</span></label>
+<div class="custom-radio-group">
+<label class="custom-radio">
+<input name="age" required="" type="radio" value="teens"/>
+<span><span data-i18n="auto_i18n_34">Adolescente (12-19)</span></span>
+</label>
+<label class="custom-radio">
+<input checked="" name="age" type="radio" value="20s"/>
+<span><span data-i18n="auto_i18n_35">20 - 29 anni</span></span>
+</label>
+<label class="custom-radio">
+<input name="age" type="radio" value="30s"/>
+<span><span data-i18n="auto_i18n_36">30 - 39 anni</span></span>
+</label>
+<label class="custom-radio">
+<input name="age" type="radio" value="40s"/>
+<span><span data-i18n="auto_i18n_37">40 - 49 anni</span></span>
+</label>
+<label class="custom-radio">
+<input name="age" type="radio" value="50s+"/>
+<span><span data-i18n="auto_i18n_38">50+ anni</span></span>
+</label>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step2_q">Sei mai stata/o da un dermatologo per problemi di pelle?</span></label>
+<div class="custom-radio-group horizontal">
+<label class="custom-radio">
+<input name="dermatologist" type="radio" value="yes"/>
+<span><span data-i18n="yes">Sì</span><span data-i18n="auto_i18n_39">, regolarmente o in passato</span></span>
+</label>
+<label class="custom-radio">
+<input checked="" name="dermatologist" type="radio" value="no"/>
+<span data-i18n="ans_no_never">No, mai</span>
+</label>
+</div>
+</div>
+</div>
+<span data-i18n="auto_i18n_40">STEP 2: Skin Self-Assessment</span>
+<div class="form-step" data-step="2" id="step-2">
+<h3 class="step-title"><span data-i18n="auto_i18n_41">2. Autovalutazione della Pelle</span></h3>
+<p class="step-description"><span data-i18n="auto_i18n_42">Qual è la tua percezione personale riguardo al comportamento quotidiano della tua pelle?</span></p>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step3_q">Che tipo di pelle ritieni di avere?</span></label>
+<div class="custom-radio-group">
+<label class="custom-radio">
+<input name="self_skin_type" type="radio" value="dry"/>
+<span data-i18n="ans_dry_desc">Secca (tira, si squama facilmente)</span>
+</label>
+<label class="custom-radio">
+<input name="self_skin_type" type="radio" value="oily"/>
+<span data-i18n="ans_oily_desc">Grassa (lucida su tutto il viso, pori dilatati)</span>
+</label>
+<label class="custom-radio">
+<input checked="" name="self_skin_type" type="radio" value="combination"/>
+<span data-i18n="ans_combo_desc">Mista (lucida sulla zona T, secca/normale sulle guance)</span>
+</label>
+<label class="custom-radio">
+<input name="self_skin_type" type="radio" value="sensitive"/>
+<span data-i18n="ans_sens_desc">Sensibile (arrossamenti frequenti, bruciore con prodotti)</span>
+</label>
+<label class="custom-radio">
+<input name="self_skin_type" type="radio" value="normal"/>
+<span data-i18n="ans_norm_desc">Normale (equilibrata, senza particolari problemi)</span>
+</label>
+</div>
+</div>
+</div>
+<span data-i18n="auto_i18n_43">STEP 3: Current Skincare Routine</span>
+<div class="form-step" data-step="3" id="step-3">
+<h3 class="step-title"><span data-i18n="auto_i18n_44">3. Routine Attuale</span></h3>
+<p class="step-description"><span data-i18n="desc_routine">Raccontaci le tue abitudini attuali riguardo all'utilizzo di cosmetici nella vita di tutti i giorni.</span></p>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step4_q1">Utilizzi già prodotti per la skincare con regolarità?</span></label>
+<div class="custom-radio-group horizontal">
+<label class="custom-radio">
+<input checked="" name="skincare_routine" type="radio" value="yes"/>
+<span><span data-i18n="yes">Sì</span><span data-i18n="auto_i18n_45">, quotidianamente</span></span>
+</label>
+<label class="custom-radio">
+<input name="skincare_routine" type="radio" value="no"/>
+<span data-i18n="ans_no_occ">No, solo occasionalmente o mai</span>
+</label>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step4_q2">Quanti prodotti applichi solitamente nella tua routine quotidiana?</span></label>
+<div class="custom-radio-group">
+<label class="custom-radio">
+<input checked="" name="products_count" type="radio" value="1-2"/>
+<span><span data-i18n="auto_i18n_46">Essenziale (solo detergente + idratante)</span></span>
+</label>
+<label class="custom-radio">
+<input name="products_count" type="radio" value="3-5"/>
+<span><span data-i18n="auto_i18n_47">Standard (detergente, tonico, siero, crema)</span></span>
+</label>
+<label class="custom-radio">
+<input name="products_count" type="radio" value="6+"/>
+<span><span data-i18n="auto_i18n_48">Avanzata (molteplici sieri, oli, maschere, contorno occhi)</span></span>
+</label>
+</div>
+</div>
+</div>
+<span data-i18n="auto_i18n_49">STEP 4: Breakout &amp; Acne Profile</span>
+<div class="form-step" data-step="4" id="step-4">
+<h3 class="step-title"><span data-i18n="auto_i18n_50">4. Tendenza alle Imperfezioni</span></h3>
+<p class="step-description"><span data-i18n="desc_acne">Misuriamo la frequenza e la natura degli sfoghi cutanei o delle ostruzioni dei pori.</span></p>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step5_q">Con quale frequenza ti capita di notare la comparsa di brufoli o punti neri?</span></label>
+<div class="custom-radio-group">
+<label class="custom-radio">
+<input checked="" name="breakouts" type="radio" value="rare"/>
+<span data-i18n="ans_acne_rare">Raramente (meno di uno al mese)</span>
+</label>
+<label class="custom-radio">
+<input name="breakouts" type="radio" value="occasional"/>
+<span data-i18n="ans_acne_occ">Occasionalmente (legati a stress, ciclo ormonale o alimentazione)</span>
+</label>
+<label class="custom-radio">
+<input name="breakouts" type="radio" value="frequent"/>
+<span data-i18n="ans_acne_freq">Frequentemente (sfoghi costanti, imperfezioni attive continue)</span>
+</label>
+</div>
+</div>
+</div>
+<span data-i18n="auto_i18n_51">STEP 5: Sensitivities &amp; Skin Concerns</span>
+<div class="form-step" data-step="5" id="step-5">
+<h3 class="step-title"><span data-i18n="auto_i18n_52">5. Sensibilità</span></h3>
+<p class="step-description"><span data-i18n="auto_i18n_53">Seleziona le tue preoccupazioni principali ed eventuali allergie per formulare la ricetta chimica più sicura.</span></p>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step6_q">Quali sono le tue preoccupazioni principali? (Seleziona tutto ciò che si applica)</span></label>
+<div class="custom-checkbox-grid">
+<label class="custom-checkbox">
+<input name="sensitivities" type="checkbox" value="redness"/>
+<span><span data-i18n="auto_i18n_54">Arrossamento / Capillari visibili</span></span>
+</label>
+<label class="custom-checkbox">
+<input name="sensitivities" type="checkbox" value="dry_patches"/>
+<span><span data-i18n="auto_i18n_55">Zone secche / Desquamazione localizzata</span></span>
+</label>
+<label class="custom-checkbox">
+<input name="sensitivities" type="checkbox" value="dark_circles"/>
+<span><span data-i18n="auto_i18n_56">Occhiaie / Sguardo affaticato</span></span>
+</label>
+<label class="custom-checkbox">
+<input name="sensitivities" type="checkbox" value="eye_puffiness"/>
+<span data-i18n="ans_puff">Borse sotto gli occhi / Gonfiore</span>
+</label>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step6_q2">Hai allergie note a frutta a guscio o ingredienti botanici?</span></label>
+<div class="custom-radio-group horizontal">
+<label class="custom-radio">
+<input name="allergies" type="radio" value="yes"/>
+<span><span data-i18n="yes">Sì</span><span data-i18n="auto_i18n_57">, ho delle allergie</span></span>
+</label>
+<label class="custom-radio">
+<input checked="" name="allergies" type="radio" value="no"/>
+<span data-i18n="ans_no_allergy">No, nessuna allergia</span>
+</label>
+</div>
+</div>
+</div>
+<span data-i18n="auto_i18n_58">STEP 6: Sun Exposure</span>
+<div class="form-step" data-step="6" id="step-6">
+<h3 class="step-title"><span data-i18n="auto_i18n_59">6. Esposizione Solare</span></h3>
+<p class="step-description"><span data-i18n="desc_uv">I danni UV sono una delle cause principali del degrado della barriera cutanea.</span></p>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step7_q">Con quale frequenza applichi la protezione solare (SPF)?</span></label>
+<div class="custom-radio-group">
+<label class="custom-radio">
+<input checked="" name="spf_usage" type="radio" value="daily"/>
+<span data-i18n="ans_uv_daily">Tutti i giorni, religiosamente</span>
+</label>
+<label class="custom-radio">
+<input name="spf_usage" type="radio" value="often"/>
+<span data-i18n="ans_uv_often">Spesso, specialmente in estate o se esco</span>
+</label>
+<label class="custom-radio">
+<input name="spf_usage" type="radio" value="rarely"/>
+<span data-i18n="ans_uv_rare">Raramente, solo al mare o in vacanza</span>
+</label>
+</div>
+</div>
+</div>
+<span data-i18n="auto_i18n_60">STEP 7: Lifestyle Factors</span>
+<div class="form-step" data-step="7" id="step-7">
+<h3 class="step-title"><span data-i18n="auto_i18n_61">7. Fattori di Stile di Vita</span></h3>
+<p class="step-description"><span data-i18n="desc_lifestyle">La pelle riflette l'ambiente interno. Valutiamo i fattori di stress ossidativo.</span></p>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step8_q">Come descriveresti il tuo livello di stress e riposo attuale?</span></label>
+<div class="custom-radio-group">
+<label class="custom-radio">
+<input checked="" name="lifestyle" type="radio" value="balanced"/>
+<span data-i18n="lifestyle_balanced">Equilibrato (dormo regolarmente, bevo abbastanza acqua)</span>
+</label>
+<label class="custom-radio">
+<input name="lifestyle" type="radio" value="stress"/>
+<span data-i18n="lifestyle_stress">Stressato (poche ore di sonno, alta tensione)</span>
+</label>
+<label class="custom-radio">
+<input name="lifestyle" type="radio" value="dehydrated"/>
+<span data-i18n="lifestyle_dehydrated">Disidratato (dimentico spesso di bere acqua durante il giorno)</span>
+</label>
+</div>
+</div>
+</div>
+<span data-i18n="auto_i18n_62">STEP 8: Texture Preferences</span>
+<div class="form-step" data-step="8" id="step-8">
+<h3 class="step-title"><span data-i18n="auto_i18n_63">8. Preferenze di Texture</span></h3>
+<p class="step-description"><span data-i18n="desc_texture">Per una routine piacevole, è fondamentale scegliere formule con cui ti senti a tuo agio.</span></p>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step9_q1">Quale finish e texture preferisci sul viso?</span></label>
+<div class="custom-radio-group">
+<label class="custom-radio">
+<input checked="" name="texture" type="radio" value="lightweight"/>
+<span data-i18n="texture_lightweight">Leggero e fluido (assorbimento rapido, finish opaco/naturale)</span>
+</label>
+<label class="custom-radio">
+<input name="texture" type="radio" value="dewy"/>
+<span data-i18n="texture_dewy">Glazed e luminoso (effetto glow bagnato, sieri gel)</span>
+</label>
+<label class="custom-radio">
+<input name="texture" type="radio" value="rich"/>
+<span data-i18n="texture_rich">Ricco e avvolgente (creme dense, burri protettivi)</span>
+</label>
+</div>
+</div>
+</div>
+<span data-i18n="auto_i18n_64">STEP 9: Primary Goal</span>
+<div class="form-step" data-step="9" id="step-9">
+<h3 class="step-title"><span data-i18n="auto_i18n_65">9. Obiettivo Principale</span></h3>
+<p class="step-description"><span data-i18n="desc_goal">Qual è il traguardo numero uno che vuoi raggiungere con questa routine rhode?</span></p>
+<div class="form-group">
+<label class="form-label"><span data-i18n="step9_q2">Seleziona il tuo obiettivo primario:</span></label>
+<div class="custom-radio-group">
+<label class="custom-radio">
+<input checked="" name="primary_goal" type="radio" value="barrier"/>
+<span data-i18n="goal_barrier">Riparazione Barriera (lenire, proteggere, curare irritazioni)</span>
+</label>
+<label class="custom-radio">
+<input name="primary_goal" type="radio" value="glow"/>
+<span data-i18n="goal_glow">Dewy Glow (massima idratazione, luminosità, pelle "glass skin")</span>
+</label>
+<label class="custom-radio">
+<input name="primary_goal" type="radio" value="anti_aging"/>
+<span data-i18n="goal_anti">Anti-Aging Preventivo (rassodare, levigare linee sottili)</span>
+</label>
+<label class="custom-radio">
+<input name="primary_goal" type="radio" value="acne_control"/>
+<span data-i18n="goal_acne">Controllo Imperfezioni (texture liscia, pori purificati)</span>
+</label>
+</div>
+</div>
+</div>
+<span data-i18n="auto_i18n_66">Step Navigation Controls</span>
+<div class="form-nav">
+<button class="btn btn-secondary" disabled="" id="btn-back" type="button"> <span data-i18n="btn_back">INDIETRO</span> </button>
+<button class="btn btn-primary" data-i18n="btn_next" id="btn-next" type="button">AVANTI</button>
+</div>
+</form>
+</section>
+<span data-i18n="auto_i18n_67">BOTTOM SECTION: Results prescription, diagnosis, and Rhode recommended catalog (revealed after scan)</span>
+<section class="card results-card" id="results-section">
+<div class="results-header">
+<h2 class="results-logo-text"><span data-i18n="res_title">la tua ricetta rhode</span></h2>
+<p class="results-intro"><span data-i18n="res_desc">Sulla base delle scansioni del viso e delle risposte biologiche, abbiamo calcolato la combinazione ideale di attivi chimici per ristabilire la salute della tua barriera cutanea.</span></p>
+</div>
+<span data-i18n="auto_i18n_68">Skin Diagnostic Summary Dashboard</span>
+<div class="diagnostic-report-grid">
+<span data-i18n="auto_i18n_69">Health Ring Score Graph</span>
+<div class="health-score-card">
+<div class="score-ring-container">
+<svg class="score-ring-svg" viewbox="0 0 120 120">
+<circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+<circle class="ring-fill" cx="60" cy="60" id="score-ring-fill" r="50" style="stroke-dasharray: 314; stroke-dashoffset: 314;"></circle>
+</svg>
+<div class="score-text-overlay">
+<span class="score-number" id="skin-score-num">--</span>
+<span class="score-label"><span data-i18n="res_health">SALUTE BARRIERA</span></span>
+</div>
+</div>
+</div>
+<span data-i18n="auto_i18n_70">Analysis Summary Report</span>
+<div class="report-text-card">
+<div class="report-meta-info">
+<strong><span data-i18n="res_type">TIPO DI PELLE RILEVATO:</span></strong> <span class="badge" id="detected-skin-badge"><span data-i18n="res_calc">Calcolando...</span></span>
+</div>
+<h3 class="report-subtitle"><span data-i18n="res_phys">Valutazione Fisiologica</span></h3>
+<ul class="findings-list" id="findings-list-container">
+<span data-i18n="auto_i18n_71">Filled in dynamically by script</span>
+</ul>
+</div>
+</div>
+<hr class="rhode-divider"/>
+<span data-i18n="auto_i18n_72">Recommended Skincare Routine Catalog</span>
+<h3 class="catalog-title"><span data-i18n="cat_title">IL TUO PROGRAMMA QUOTIDIANO Personalizzato</span></h3>
+<p class="catalog-subtitle"><span data-i18n="cat_desc">Layering consigliato dei prodotti in base alla stabilità chimica delle formule.</span></p>
+<div class="catalog-grid" id="catalog-products-container">
+<span data-i18n="auto_i18n_73">Product recommendation cards will be populated here by javascript</span>
+</div>
+<span data-i18n="auto_i18n_74">Historical Tracker / Predictive Chart</span>
+<div class="rhode-divider"></div>
+<div class="tracker-card">
+<h3 class="catalog-title"><span data-i18n="chart_title">Proiezione Riparazione Barriera</span></h3>
+<p class="catalog-subtitle"><span data-i18n="chart_subtitle">Miglioramento stimato nei prossimi 30 giorni seguendo la routine prescritta</span></p>
+<div class="chart-container">
+<canvas id="projection-chart"></canvas>
+</div>
+</div>
+<div class="rhode-divider"></div>
+<span data-i18n="auto_i18n_75">Download PDF Action</span>
+<div class="download-section" style="text-align: center; margin-bottom: 50px;">
+<button class="btn btn-primary" id="btn-download-pdf" style="padding: 18px 45px; font-size: 13px;"><span data-i18n="btn_pdf">SCARICA LA TUA ROUTINE IN PDF</span></button>
+</div>
+<div class="catalog-footer">
+<img alt="Pochette Rhode Skin" class="collection-footer-banner" src="/static/images/footer_pochette.jpg"/>
+<p class="disclaimer" data-i18n="disclaimer">Tutti i prodotti rhode sono testati dermatologicamente, vegani, cruelty-free, senza glutine e sviluppati in collaborazione con chimici e scienziati cosmetici. Si consiglia sempre un patch-test preventivo prima dell'inserimento stabile in routine.</p>
+</div>
+</section>
+</main>
+<footer class="rhode-footer">
+<p><span data-i18n="auto_i18n_76">© 2026 rhode skin face scanner system.</span><span data-i18n="footer_rights">Tutti i diritti riservati.</span></p>
+</footer>
+<span data-i18n="auto_i18n_77">Socket connection and frontend logic scripts</span>
+<script src="/static/app.js?v=18"></script>
+</body>
+</html>
